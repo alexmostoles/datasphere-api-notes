@@ -1,0 +1,61 @@
+{
+ "createdAt": "<timestamp>",
+ "createdBy": "<anonimizado>",
+ "tenant": "<anonimizado>",
+ "space": "<space>",
+ "name": "MY_PRODUCT",
+ "description": "MY_PRODUCT",
+ "technicalName": "MY_PRODUCT:v1",
+ "version": "1.0.0",
+ "deliveryPattern": "Other",
+ "lifecycleStatus": "Draft",
+ "contractType": "Free",
+ "dataShipment": "Direct",
+ "deliveryMode": "DeltaShare",
+ "isCatenaXProduct": false,
+ "isDeletionPending": false,
+ "isContextUclFormation": true,
+ "isDeltaSharedProduct": true,
+ "hasLeftUclFormation": false,
+ "assignedContexts": [
+  {
+   "contextName": "<UCL_FORMATION_CONTEXT_NAME_\u2026>"
+  }
+ ],
+ "productArtifacts": [
+  {
+   "name": "0COUNTRYT",
+   "dataFilter": "",
+   "columns": [
+    {
+     "name": "ODQ_ENTITYCNTR"
+    },
+    {
+     "name": "ODQ_CHANGEMODE"
+    },
+    {
+     "name": "TXTSH"
+    },
+    {
+     "name": "LANGU"
+    },
+    {
+     "name": "COUNTRY"
+    }
+   ]
+  }
+ ],
+ "sampleBlobs": [],
+ "images": [],
+ "legalDocuments": [],
+ "additionalDocuments": [],
+ "dataDocumentation": [],
+ "dataCategories": [
+  "C021"
+ ],
+ "regionalCoverages": [],
+ "industries": [],
+ "sapApplications": [],
+ "productUUID": "<uuid>",
+ "providerUUID": "<uuid>"
+}
