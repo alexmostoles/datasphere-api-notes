@@ -35,7 +35,7 @@ The Data Sharing Cockpit UI does not call the public REST API. It calls an **ODa
 }
 ```
 Notes:
-- The server appends `:v1` to `technicalName`; do not add it yourself (you would get `X:v1:v1`).
+- **Unverified / open question:** a Draft created through a deep insert (children inside the same POST) ended up with `technicalName` = `X:v1:v1` (immutable afterwards: PATCH returns 422 `technicalNameIsUnchangeableError`), while the UI shows no suffix for products created there. What exactly the server does with `technicalName` (and what the UI sends) is not established; compare with the UI's own create request before relying on it.
 - 422 errors are detailed (`dataProductTechnicalNameIsMandatory`, `inconsistentPayload`, ...) and are good for iterating.
 - Read back: `GET /WritableDataProducts(<ID>)?$expand=productArtifacts,assignedContexts,dataCategories`.
 
