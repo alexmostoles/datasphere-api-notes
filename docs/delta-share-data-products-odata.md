@@ -17,27 +17,23 @@ The Data Sharing Cockpit UI does not call the public REST API. It calls an **ODa
 ```
 200 response: `value[]` with `name`, `id` (32 hex characters = the artifact `repositoryID`) and `csn` (columns).
 
-## 2. Create a Draft product (HTTP 201)
-`POST /marketplace/manage/WritableDataProducts` (deep insert):
+## 2. Create a Draft product (HTTP 201): use `POST /DataProducts`, the way the UI does
+> **Do not use `WritableDataProducts` for creation.** Drafts created there ended up with `technicalName` `X:v1:v1` and could not be deleted (500 `ProductPhysicalDeletionFailed`, also from the UI). Creating with `POST /marketplace/manage/DataProducts` and the body below gives a single `:v1` suffix and a draft that **can** be deleted.
+
+`POST /marketplace/manage/DataProducts` (deep insert; shape captured from the UI's own request). No `ID` (the server generates it) and an empty `assignedContexts` (the server assigns the context):
 ```json
-{
- "ID": "<new uuid>", "name": "MY_PRODUCT", "description": "...",
- "providerID": "<provider profile uuid>", "space": "<space>",
- "deliveryMode": "DeltaShare", "dataShipment": "Direct", "contractType": "Free",
- "deliveryPattern": "Other", "version": "1.0.0",
- "isContextUclFormation": true, "isDeltaSharedProduct": true, "lifecycleStatus": "Draft",
- "technicalName": "MY_PRODUCT",
- "assignedContexts": [{"contextManagementID": "<context uuid>", "productID": "<ID>"}],
- "dataCategories": [{"objectID": "<ID>", "tagID": "C021", "objectType": "DataProduct"}],
- "productArtifacts": [{"productID": "<ID>", "repositoryID": "<id from step 1>", "name": "<table>", "schema": "<space>",
-   "deliveryMode": "Incremental", "dataFilter": "",
-   "elements": [{"name": "COL", "label": "COL", "repositoryID": "<id from step 1>", "productID": "<ID>"}]}]
-}
+{"providerID":"<provider profile uuid>","images":[],"deliveryPattern":"Other","additionalDocuments":[],"sampleBlobs":[],"regionalCoverages":[],
+ "dataCategories":[{"tagID":"<tag, e.g. C011>","type":"DataCategory","objectType":"DataProduct"}],"industries":[],"sapApplications":[],
+ "contractType":"Free","isLocked":false,"legalDocuments":[],"dataShipment":"Direct","deliveryMode":"DeltaShare","lifecycleStatus":"Draft","dataReleases":[],"snapshot":false,
+ "productArtifacts":[{"repositoryID":"<id from step 1>","schema":"<space>","name":"<table>","description":null,"elements":[{"name":"COL","label":"COL"}],"dataFilter":"","sampleFilter":""}],
+ "assignedContexts":[],"dataDocumentation":[],"isBlocked":false,"isPartlyDeleted":false,"isCatenaXProduct":false,"template":false,"spaceVersion":2,
+ "contractDefinition":{},"cxInstallationProperties":{},"space":"<space>","technicalName":"MY_PRODUCT","name":"MY_PRODUCT","description":"..."}
 ```
 Notes:
-- **Unverified / open question:** a Draft created through a deep insert (children inside the same POST) ended up with `technicalName` = `X:v1:v1` (immutable afterwards: PATCH returns 422 `technicalNameIsUnchangeableError`), while the UI shows no suffix for products created there. What exactly the server does with `technicalName` (and what the UI sends) is not established; compare with the UI's own create request before relying on it.
+- The stored `technicalName` comes back as `MY_PRODUCT:v1` (single suffix) and is **immutable** afterwards (PATCH returns 422 `technicalNameIsUnchangeableError`).
 - 422 errors are detailed (`dataProductTechnicalNameIsMandatory`, `inconsistentPayload`, ...) and are good for iterating.
-- Read back: `GET /WritableDataProducts(<ID>)?$expand=productArtifacts,assignedContexts,dataCategories`.
+- Read back: `GET /DataProducts(<ID>)?$expand=productArtifacts,assignedContexts,dataCategories`.
+- The UI then calls `POST /AddView {"objectID":"<ID>","type":"DataProduct"}` (a view counter).
 
 ## 3. Add a table to an existing product
 `POST /marketplace/manage/DataProducts(<ID>)/productArtifacts`
@@ -47,8 +43,8 @@ Notes:
 ```
 Remove one: `DELETE /ProductArtifacts(productID=<ID>,repositoryID='<repo>')` returns 204.
 
-## Known problem: deleting a Draft
-`DELETE /WritableDataProducts(<ID>)` and the action `DeleteDataProduct {objectID, lifecycleStatus:"Draft"}` returned **500 `ProductPhysicalDeletionFailed`** on our tenant, even though `IsProductDeletable` returned `true`. The same error appeared when deleting from the UI, so it is not a token or API limitation. If you automate creation, create products deliberately, never in loops or test suites, and never retry a creation that ended in doubt.
+## 4. Delete a Draft
+`POST /marketplace/manage/DeleteDataProduct {"objectID":"<ID>","lifecycleStatus":"Draft"}` returns **204** for drafts created with `POST /DataProducts`. Drafts created through `WritableDataProducts` returned 500 `ProductPhysicalDeletionFailed` and stayed undeletable.
 
 ## Not tested
 Publishing (Listed), releases, licences and keys.
